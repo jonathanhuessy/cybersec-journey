@@ -132,10 +132,13 @@ function renderFocus() {
   } else {
     link.style.display = 'none';
   }
+  const doneBtn = $('#focus-mark-done');
+  doneBtn.style.display = f.roadmapItemId ? 'inline-flex' : 'none';
 }
 
 function renderRoadmapList() {
   const container = $('#roadmap-list');
+  const activeId = state.roadmap.todayFocus?.roadmapItemId;
   const filtered = state.roadmap.items.filter(
     (item) => state.trackFilter === 'all' || String(item.track) === state.trackFilter
   );
@@ -148,10 +151,11 @@ function renderRoadmapList() {
   container.innerHTML = filtered
     .map(
       (item) => `
-      <div class="list-item ${item.status === 'done' ? 'done' : ''}">
+      <div class="list-item ${item.status === 'done' ? 'done' : ''} ${item.id === activeId ? 'focused' : ''}">
         <div class="row between" style="margin-bottom: 0.35rem;">
           <div class="row">
             <span class="badge badge-muted">Track ${item.track}</span>
+            ${item.id === activeId ? '<span class="badge badge-sage">Active Today</span>' : ''}
             ${item.kind === 'crypto-code' ? '<span class="badge badge-ochre">Crypto + Code</span>' : ''}
             ${item.status === 'done' ? '<span class="badge badge-sage">Done</span>' : ''}
             ${item.status === 'skipped' ? '<span class="badge badge-muted">Skipped</span>' : ''}
@@ -188,6 +192,7 @@ function renderRoadmapList() {
       });
       state.roadmap = data;
       renderFocus();
+      renderRoadmapList();
       toast('Updated Today’s Focus!');
     })
   );
@@ -363,6 +368,37 @@ $('#focus-start-post').addEventListener('click', () => {
     sources: f?.sourceUrl ? [{ title: f.sourceName || f.title, url: f.sourceUrl }] : [],
   });
   switchTab('blog');
+});
+
+$('#focus-mark-done').addEventListener('click', async () => {
+  const activeId = state.roadmap.todayFocus?.roadmapItemId;
+  if (!activeId) return;
+  const { data } = await api(`/api/roadmap/item/${encodeURIComponent(activeId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status: 'done' }),
+  });
+  state.roadmap = data;
+  const nextItem = state.roadmap.items.find((i) => i.status === 'proposed');
+  if (nextItem) {
+    const focusRes = await api('/api/roadmap/focus', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: nextItem.title,
+        track: nextItem.track,
+        sourceName: nextItem.sourceName,
+        sourceUrl: nextItem.sourceUrl,
+        tags: nextItem.tags,
+        type: 'lesson',
+        roadmapItemId: nextItem.id,
+      }),
+    });
+    state.roadmap = focusRes.data;
+    toast('Marked done and queued your next proposed topic!');
+  } else {
+    toast('Marked done!');
+  }
+  renderFocus();
+  renderRoadmapList();
 });
 
 // ---- TAB 2: DAILY NOTES ----

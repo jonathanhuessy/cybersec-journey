@@ -109,6 +109,8 @@ a { color: var(--sage); }
 
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
+.tab-panel.active.stack { display: flex; }
+.tab-panel:not(.active) { display: none !important; }
 
 .card {
   background: var(--surface);
@@ -287,6 +289,12 @@ label.field-label {
 .list-item.done {
   opacity: 0.65;
   background: var(--sage-soft);
+}
+
+.list-item.focused {
+  border-color: var(--sage);
+  box-shadow: 0 0 0 2px rgba(46, 111, 101, 0.16);
+  background: #ffffff;
 }
 
 .sidebar-list {
