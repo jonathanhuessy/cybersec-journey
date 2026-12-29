@@ -1,0 +1,22 @@
+---
+import { withBase } from '../utils/url';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <strong>My CyberSec Journey</strong> — Learning cybersecurity &amp; cryptography in public, turning every lesson into simple protective steps.
+      <div style="margin-top: 0.35rem; font-size: 0.85rem;">
+        Privacy-first: zero trackers, zero cookies. Your checklist progress stays privately in your browser. © {year}
+      </div>
+    </div>
+    <div class="footer-links">
+      <a href={withBase('/actions')}>Action Hub</a>
+      <a href={withBase('/topics')}>Topics</a>
+      <a href={withBase('/roadmap')}>Roadmap</a>
+      <a href={withBase('/resources')}>Resources</a>
+      <a href={withBase('/rss.xml')}>RSS Feed</a>
+    </div>
+  </div>
+</footer>

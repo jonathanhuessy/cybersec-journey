@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import ActionChecklist from '../../components/ActionChecklist.astro';
+import { getPublishedPosts, getTagSummaries, getAllActions, type PostEntry } from '../../utils/posts';
+import { slugifyTag, withBase } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = getTagSummaries(posts);
+
+  return tags.map((t) => ({
+    params: { tag: t.slug },
+    props: {
+      tagLabel: t.tag,
+      matchingPosts: posts.filter((p) =>
+        p.data.tags.some((raw) => slugifyTag(raw) === t.slug)
+      ),
+    },
+  }));
+}
+
+interface Props {
+  tagLabel: string;
+  matchingPosts: PostEntry[];
+}
+
+const { tagLabel, matchingPosts } = Astro.props;
+const topicActions = getAllActions(matchingPosts);
+---
+
+<BaseLayout
+  title={`#${tagLabel} — Topics`}
+  description={`Lessons, incident alerts, and actionable protection steps tagged #${tagLabel}.`}
+>
+  <div class="stack-lg">
+    <section class="hero-card">
+      <a href={withBase('/topics')} style="font-size: 0.92rem; text-decoration: none;">
+        ← All topics
+      </a>
+      <h1 style="margin: 0.45rem 0 0.4rem;">#{tagLabel}</h1>
+      <p class="muted" style="margin: 0;">
+        {matchingPosts.length} {matchingPosts.length === 1 ? 'post' : 'posts'} and {topicActions.length}{' '}
+        {topicActions.length === 1 ? 'actionable step' : 'actionable steps'} for this topic.
+      </p>
+    </section>
+
+    {topicActions.length > 0 && (
+      <ActionChecklist
+        items={topicActions}
+        heading={`Actionable Steps for #${tagLabel}`}
+        showPostLinks={true}
+        showProgress={true}
+        checklistId={`topic-${slugifyTag(tagLabel)}`}
+      />
+    )}
+
+    <section class="grid-2">
+      {matchingPosts.map((post) => (
+        <PostCard post={post} />
+      ))}
+    </section>
+  </div>
+</BaseLayout>

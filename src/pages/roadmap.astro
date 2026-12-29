@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LIVING_TRACKS } from '../data/roadmap';
+import { getPublishedPosts } from '../utils/posts';
+import { formatDate, withBase } from '../utils/url';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout
+  title="Living Roadmap — 7 Learning Tracks"
+  description="An ongoing cybersecurity and cryptography learning journey organized into 7 living tracks."
+>
+  <div class="stack-lg">
+    <section class="hero-card">
+      <span class="badge badge-lesson" style="margin-bottom: 0.6rem;">
+        Ongoing Journey
+      </span>
+      <h1 style="margin-bottom: 0.55rem;">7 Living Learning Tracks</h1>
+      <p class="muted" style="margin: 0; max-width: 64ch;">
+        Cybersecurity and cryptography aren't a one-time course with a finish line—new attacks and better defenses appear every week. These 7 living tracks automatically update as I publish new lessons and incident alerts.
+      </p>
+    </section>
+
+    <div class="stack-md">
+      {LIVING_TRACKS.map((track) => {
+        const trackPosts = posts.filter((p) => p.data.track === track.id);
+        return (
+          <section id={`track-${track.id}`} class="card stack-sm">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;">
+              <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
+                <span class="badge badge-track">Track {track.id}</span>
+                <h2 style="margin: 0; font-size: 1.35rem;">{track.title}</h2>
+              </div>
+              <span class:list={['badge', trackPosts.length > 0 ? 'badge-lesson' : 'badge-track']}>
+                {trackPosts.length > 0
+                  ? `${trackPosts.length} published ${trackPosts.length === 1 ? 'post' : 'posts'}`
+                  : 'Upcoming'}
+              </span>
+            </div>
+
+            <p class="muted" style="margin: 0;">{track.summary}</p>
+
+            <ul style="margin: 0.2rem 0 0; padding-left: 1.25rem; font-size: 0.96rem;">
+              {track.highlights.map((h) => (
+                <li>{h}</li>
+              ))}
+            </ul>
+
+            {trackPosts.length > 0 && (
+              <div style="margin-top: 0.65rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
+                <strong style="font-size: 0.9rem; display: block; margin-bottom: 0.45rem;">
+                  Published in this track:
+                </strong>
+                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.45rem;">
+                  {trackPosts.map((p) => (
+                    <li style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+                      <span class:list={['badge', p.data.type === 'alert' ? 'badge-alert' : 'badge-lesson']}>
+                        {p.data.type === 'alert' ? 'Alert' : 'Lesson'}
+                      </span>
+                      <a href={withBase(`/posts/${p.id}`)} style="font-weight: 600;">
+                        {p.data.title}
+                      </a>
+                      <span class="muted" style="font-size: 0.85rem;">
+                        ({formatDate(p.data.pubDate)})
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>

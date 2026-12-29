@@ -1,0 +1,75 @@
+---
+import { withBase } from '../utils/url';
+
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+  { label: 'Home', href: withBase('/') },
+  { label: 'Action Hub', href: withBase('/actions'), cta: true },
+  { label: 'Topics', href: withBase('/topics') },
+  { label: 'Roadmap', href: withBase('/roadmap') },
+  { label: 'Resources', href: withBase('/resources') },
+  { label: 'About', href: withBase('/about') },
+];
+
+function isActive(href: string): boolean {
+  const cleanHref = href.replace(/\/$/, '') || '/';
+  const cleanCurrent = currentPath.replace(/\/$/, '') || '/';
+  if (cleanHref === withBase('/').replace(/\/$/, '') || cleanHref === '/') {
+    return cleanCurrent === cleanHref;
+  }
+  return cleanCurrent.startsWith(cleanHref);
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={withBase('/')}>
+      <img
+        src={withBase('/favicon.svg')}
+        alt=""
+        class="brand-icon"
+        width="30"
+        height="30"
+      />
+      <span>My CyberSec Journey</span>
+    </a>
+
+    <button
+      id="nav-toggle"
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      aria-label="Toggle navigation menu"
+    >
+      Menu ☰
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            'nav-link',
+            { 'nav-cta': item.cta, active: isActive(item.href) },
+          ]}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('site-nav');
+  if (toggle && nav) {
+    toggle.addEventListener('click', () => {
+      const isOpen = nav.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+      toggle.textContent = isOpen ? 'Close ✕' : 'Menu ☰';
+    });
+  }
+</script>

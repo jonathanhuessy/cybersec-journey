@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My CyberSec Journey — Local Writing &amp; Learning Studio</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-title">My CyberSec Journey · Studio</span>
+        <span class="local-pill">Local-only (127.0.0.1)</span>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="today" type="button">1. Today &amp; Roadmap</button>
+        <button class="tab-btn" data-tab="notes" type="button">2. Daily Notes</button>
+        <button class="tab-btn" data-tab="blog" type="button">3. Write Blog</button>
+        <button class="tab-btn" data-tab="publish" type="button">4. Publish to GitHub</button>
+      </nav>
+    </header>
+
+    <main class="shell">
+      <!-- TAB 1: TODAY & ROLLING ROADMAP -->
+      <section id="tab-today" class="tab-panel active stack">
+        <div class="card focus-card stack">
+          <div class="row between">
+            <div>
+              <span class="badge badge-sage">Today's Focus (Proposal — Change Anytime)</span>
+              <h1 id="focus-title" style="font-size: 1.45rem; margin-top: 0.35rem;">Loading...</h1>
+              <div id="focus-meta" class="muted" style="margin-top: 0.25rem;"></div>
+            </div>
+
+            <div class="timer-box" aria-label="15-minute daily habit timer">
+              <span id="timer-display" class="timer-display">15:00</span>
+              <button type="button" id="timer-start" class="btn btn-sage btn-sm">Start 15m</button>
+              <button type="button" id="timer-reset" class="btn btn-sm">Reset</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <button type="button" id="focus-open-note" class="btn btn-sage">
+              Open / Create Today's Note →
+            </button>
+            <button type="button" id="focus-start-post" class="btn btn-primary">
+              Start Blog Draft from Today's Focus →
+            </button>
+            <a id="focus-source-link" href="#" target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration: none; display: none;">
+              Open Source ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="grid-main">
+          <!-- Left: Flexible Rolling Roadmap -->
+          <div class="card stack">
+            <div class="row between">
+              <div>
+                <h2 style="font-size: 1.25rem;">Rolling Curriculum Proposal</h2>
+                <div class="muted">Pick any topic you feel like studying today—or add your own.</div>
+              </div>
+              <select id="roadmap-track-filter" style="width: auto;">
+                <option value="all">All 7 Tracks</option>
+                <option value="1">Track 1: Identity &amp; Accounts</option>
+                <option value="2">Track 2: Scams &amp; Phishing</option>
+                <option value="3">Track 3: Devices &amp; Backups</option>
+                <option value="4">Track 4: Cryptography &amp; Code</option>
+                <option value="5">Track 5: Browsing &amp; Wi-Fi</option>
+                <option value="6">Track 6: Privacy &amp; Finance</option>
+                <option value="7">Track 7: Emerging Threats</option>
+              </select>
+            </div>
+
+            <form id="add-roadmap-form" class="row" style="gap: 0.45rem;">
+              <input id="custom-topic-title" type="text" placeholder="Add your own topic or idea for the rolling roadmap..." style="flex: 1; min-width: 200px;" required />
+              <select id="custom-topic-track" style="width: 140px;">
+                <option value="1">Track 1</option>
+                <option value="2">Track 2</option>
+                <option value="3">Track 3</option>
+                <option value="4">Track 4 (Crypto)</option>
+                <option value="5">Track 5</option>
+                <option value="6">Track 6</option>
+                <option value="7">Track 7 (News)</option>
+              </select>
+              <button type="submit" class="btn btn-sage">+ Add</button>
+            </form>
+
+            <div id="roadmap-list" class="item-list"></div>
+          </div>
+
+          <!-- Right: Live Cyber News & YouTube Scanner -->
+          <div class="card stack">
+            <div class="row between">
+              <div>
+                <h2 style="font-size: 1.25rem;">Latest Cyber News &amp; YouTube</h2>
+                <div id="feed-scan-meta" class="muted">Press Scan to fetch fresh stories &amp; videos.</div>
+              </div>
+              <button type="button" id="scan-feeds-btn" class="btn btn-primary">
+                Scan Latest News &amp; Channels
+              </button>
+            </div>
+
+            <div class="row">
+              <button type="button" class="btn btn-sm feed-filter active" data-feed-cat="all">All</button>
+              <button type="button" class="btn btn-sm feed-filter" data-feed-cat="news">Cyber News &amp; Blogs</button>
+              <button type="button" class="btn btn-sm feed-filter" data-feed-cat="youtube">YouTube Channels</button>
+            </div>
+
+            <div id="feed-status-bar" class="muted" style="font-size: 0.8rem;"></div>
+            <div id="feed-list" class="item-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DAILY STUDY NOTES -->
+      <section id="tab-notes" class="tab-panel">
+        <div class="split-workspace">
+          <aside class="card stack">
+            <div class="row between">
+              <h2 style="font-size: 1.15rem;">Private Notes</h2>
+              <button type="button" id="new-note-btn" class="btn btn-sage btn-sm">+ Today's Note</button>
+            </div>
+            <div class="muted" style="font-size: 0.82rem;">
+              Stored locally in <code>notes/</code> (git-ignored, never published).
+            </div>
+            <div id="notes-sidebar" class="sidebar-list"></div>
+          </aside>
+
+          <div class="card stack">
+            <div class="row between">
+              <div style="flex: 1; min-width: 220px;">
+                <label class="field-label" for="note-filename">Note filename (.md)</label>
+                <input id="note-filename" type="text" placeholder="2026-12-29-my-topic.md" />
+              </div>
+              <div class="row" style="margin-top: 1.1rem;">
+                <button type="button" id="save-note-btn" class="btn btn-sage">Save Note (Ctrl+S)</button>
+                <button type="button" id="promote-note-btn" class="btn btn-primary">Promote to Blog Draft →</button>
+                <button type="button" id="delete-note-btn" class="btn btn-danger">Delete Note</button>
+              </div>
+            </div>
+
+            <textarea
+              id="note-editor"
+              class="code-editor"
+              placeholder="Click '+ Today's Note' or select a note on the left to start jotting your 10–15 minute study takeaways..."
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BLOG STUDIO -->
+      <section id="tab-blog" class="tab-panel">
+        <div class="blog-split">
+          <!-- Post List -->
+          <aside class="card stack">
+            <h2 style="font-size: 1.15rem;">Blog Posts</h2>
+            <div class="row">
+              <button type="button" id="new-lesson-btn" class="btn btn-sage btn-sm" style="flex: 1;">+ Lesson</button>
+              <button type="button" id="new-alert-btn" class="btn btn-primary btn-sm" style="flex: 1;">+ Alert</button>
+            </div>
+            <div id="posts-sidebar" class="sidebar-list"></div>
+          </aside>
+
+          <!-- Editor -->
+          <div class="card stack">
+            <div class="row between">
+              <h2 style="font-size: 1.2rem;">Edit Post</h2>
+              <div class="row">
+                <label class="row" style="font-size: 0.88rem; font-weight: 600; cursor: pointer;">
+                  <input id="post-draft" type="checkbox" />
+                  <span>Draft (hidden on live site)</span>
+                </label>
+                <button type="button" id="save-post-btn" class="btn btn-primary">Save Post</button>
+                <button type="button" id="delete-post-btn" class="btn btn-danger">Delete Post</button>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="post-filename">Filename (.md)</label>
+                <input id="post-filename" type="text" placeholder="2027-01-02-my-lesson.md" />
+              </div>
+              <div>
+                <label class="field-label" for="post-date">Publish Date</label>
+                <input id="post-date" type="date" />
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="post-title">Title</label>
+              <input id="post-title" type="text" placeholder="Clear, welcoming headline..." />
+            </div>
+
+            <div>
+              <label class="field-label" for="post-description">Plain-English Summary (1–2 sentences)</label>
+              <input id="post-description" type="text" placeholder="Why this matters and what readers will take away..." />
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="post-type">Post Type</label>
+                <select id="post-type">
+                  <option value="lesson">Lesson</option>
+                  <option value="alert">Incident Alert</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="post-track">Living Track (1–7)</label>
+                <select id="post-track">
+                  <option value="1">1. Digital Identity &amp; Accounts</option>
+                  <option value="2">2. Scams &amp; Social Engineering</option>
+                  <option value="3">3. Devices, Backups &amp; Data</option>
+                  <option value="4">4. Cryptography &amp; Code</option>
+                  <option value="5">5. Browsing &amp; Home Wi-Fi</option>
+                  <option value="6">6. Privacy &amp; Financial Safety</option>
+                  <option value="7">7. Ongoing: Emerging Threats</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="post-tags">Clickable Keywords (comma-separated)</label>
+                <input id="post-tags" type="text" placeholder="passwords, cryptography, code" />
+              </div>
+            </div>
+
+            <!-- Actionable Steps Builder -->
+            <div class="stack" style="border-top: 1px solid var(--border); padding-top: 0.75rem;">
+              <div class="row between">
+                <strong style="font-size: 0.92rem;">Actionable Steps (Auto-added to Action Hub)</strong>
+                <button type="button" id="add-action-row" class="btn btn-sm">+ Add Step</button>
+              </div>
+              <div id="actions-editor-list" class="stack" style="gap: 0.5rem;"></div>
+            </div>
+
+            <!-- Sources Builder -->
+            <div class="stack" style="border-top: 1px solid var(--border); padding-top: 0.75rem;">
+              <div class="row between">
+                <strong style="font-size: 0.92rem;">Sources &amp; Further Reading</strong>
+                <button type="button" id="add-source-row" class="btn btn-sm">+ Add Source</button>
+              </div>
+              <div id="sources-editor-list" class="stack" style="gap: 0.5rem;"></div>
+            </div>
+
+            <!-- Markdown Body -->
+            <div class="stack" style="border-top: 1px solid var(--border); padding-top: 0.75rem;">
+              <div class="row between">
+                <label class="field-label" for="post-body" style="margin: 0;">Post Body (Markdown)</label>
+                <button type="button" id="insert-code-dive-btn" class="btn btn-sm">
+                  + Insert Collapsible Code / Pseudocode Block
+                </button>
+              </div>
+              <textarea id="post-body" class="code-editor"></textarea>
+            </div>
+          </div>
+
+          <!-- Live Preview -->
+          <aside class="card stack">
+            <div class="row between">
+              <h2 style="font-size: 1.1rem;">Live Preview</h2>
+              <div class="row">
+                <button type="button" id="preview-phone-btn" class="btn btn-sm btn-sage">Phone (375px)</button>
+                <button type="button" id="preview-desktop-btn" class="btn btn-sm">Desktop</button>
+              </div>
+            </div>
+            <div id="preview-shell" class="preview-shell phone-mode">
+              <div id="post-preview" class="preview-prose"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 4: PUBLISH TO GITHUB -->
+      <section id="tab-publish" class="tab-panel stack">
+        <div class="card stack" style="max-width: 820px;">
+          <div class="row between">
+            <div>
+              <h2 style="font-size: 1.35rem;">Publish to GitHub Pages</h2>
+              <div class="muted">
+                Validates your Astro build first, then commits &amp; pushes so GitHub Actions updates your live site.
+              </div>
+            </div>
+            <button type="button" id="refresh-git-btn" class="btn">Refresh Status</button>
+          </div>
+
+          <div id="git-status-box" class="list-item stack" style="gap: 0.45rem;">
+            Checking git status...
+          </div>
+
+          <div id="git-setup-hint" class="list-item" style="display: none; background: var(--ochre-soft); border-color: var(--ochre);">
+            <strong>One-time GitHub repo setup needed:</strong>
+            <p class="muted" style="margin: 0.35rem 0;">
+              Run these commands once in your terminal inside <code>C:\Github\cybersec-journey</code>, and enable <strong>Settings → Pages → Source: GitHub Actions</strong> on GitHub:
+            </p>
+            <pre class="terminal-out" style="margin: 0;">git init -b main
+git add .
+git commit -m "Initial commit: My CyberSec Journey"
+git remote add origin https://github.com/&lt;your-username&gt;/cybersec-journey.git
+git push -u origin main</pre>
+          </div>
+
+          <div>
+            <label class="field-label" for="commit-message">Commit Message</label>
+            <input id="commit-message" type="text" placeholder="Publish new cybersecurity lesson" />
+          </div>
+
+          <div class="row">
+            <button type="button" id="build-check-btn" class="btn btn-sage">
+              1. Verify Astro Build Only
+            </button>
+            <button type="button" id="publish-push-btn" class="btn btn-primary">
+              2. Build, Commit &amp; Push to GitHub
+            </button>
+          </div>
+
+          <div>
+            <strong style="font-size: 0.88rem;">Output Log:</strong>
+            <pre id="publish-log" class="terminal-out">Ready.</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

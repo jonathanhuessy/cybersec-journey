@@ -1,0 +1,45 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<button
+  type="button"
+  class="btn btn-outline share-btn"
+  data-share-title={title}
+  aria-label="Share or copy link to this post"
+>
+  Share / Copy Link
+</button>
+
+<script>
+  document.querySelectorAll('.share-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const title = btn.getAttribute('data-share-title') || document.title;
+      const url = window.location.href;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, url });
+          return;
+        } catch {
+          // User cancelled or share failed; fall back to copy
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(url);
+        const original = btn.textContent;
+        btn.textContent = 'Link copied ✓';
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 2000);
+      } catch {
+        btn.textContent = 'Copy URL from address bar';
+      }
+    });
+  });
+</script>

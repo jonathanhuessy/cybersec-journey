@@ -1,0 +1,80 @@
+---
+import type { PostEntry } from '../utils/posts';
+import { formatDate, slugifyTag, withBase } from '../utils/url';
+import { getTrackById } from '../data/roadmap';
+
+interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+const { title, description, type, pubDate, track, tags, actions } = post.data;
+const trackInfo = getTrackById(track);
+const postUrl = withBase(`/posts/${post.id}`);
+---
+
+<article
+  class="card post-card"
+  data-post-card
+  data-type={type}
+  data-tags={tags.map((t) => slugifyTag(t)).join(',')}
+  data-search={`${title} ${description} ${tags.join(' ')} ${trackInfo.title}`.toLowerCase()}
+>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.65rem;">
+    <span class:list={['badge', type === 'alert' ? 'badge-alert' : 'badge-lesson']}>
+      {type === 'alert' ? 'Incident Alert' : 'Lesson'}
+    </span>
+    <span class="badge badge-track">
+      Track {track}: {trackInfo.shortTitle}
+    </span>
+    <time
+      datetime={pubDate.toISOString()}
+      class="muted"
+      style="font-size: 0.85rem; margin-left: auto;"
+    >
+      {formatDate(pubDate)}
+    </time>
+  </div>
+
+  <h3 style="margin-bottom: 0.45rem;">
+    <a href={postUrl} style="text-decoration: none; color: var(--text);">
+      {title}
+    </a>
+  </h3>
+
+  <p class="muted" style="margin: 0 0 0.9rem; font-size: 0.98rem;">
+    {description}
+  </p>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: auto;">
+    <div class="tag-list">
+      {tags.map((tag) => (
+        <a href={withBase(`/topics/${slugifyTag(tag)}`)} class="tag-pill">
+          #{tag}
+        </a>
+      ))}
+    </div>
+
+    {actions.length > 0 && (
+      <a
+        href={`${postUrl}#actions`}
+        style="font-size: 0.9rem; font-weight: 600; white-space: nowrap;"
+      >
+        ✓ {actions.length} {actions.length === 1 ? 'actionable step' : 'actionable steps'}
+      </a>
+    )}
+  </div>
+</article>
+
+<style>
+  .post-card {
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .post-card:hover {
+    border-color: var(--sage);
+    box-shadow: var(--shadow-md);
+  }
+</style>

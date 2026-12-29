@@ -1,0 +1,201 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ActionChecklist from '../components/ActionChecklist.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPublishedPosts, getAllActions, getTagSummaries } from '../utils/posts';
+import { withBase } from '../utils/url';
+
+const posts = await getPublishedPosts();
+const allActions = getAllActions(posts);
+const tags = getTagSummaries(posts);
+
+// Pick top 3 Essential Quick Wins for the homepage spotlight (fallback to top 3 actions)
+const essentialQuickWins = allActions.filter(
+  (a) => a.impact === 'Essential' && a.effort === 'Quick Win'
+);
+const spotlightActions = (
+  essentialQuickWins.length >= 3
+    ? essentialQuickWins
+    : [...essentialQuickWins, ...allActions.filter((a) => !essentialQuickWins.includes(a))]
+).slice(0, 3);
+---
+
+<BaseLayout title="My CyberSec Journey">
+  <div class="stack-lg">
+    <!-- Warm Welcome Hero -->
+    <section class="hero-card">
+      <span class="badge badge-lesson" style="margin-bottom: 0.7rem;">
+        Welcome · Ongoing Cybersecurity &amp; Cryptography Journal
+      </span>
+      <h1 style="margin-bottom: 0.7rem;">
+        Simple steps to stay safer online—learned one day at a time.
+      </h1>
+      <p class="muted" style="margin: 0; max-width: 64ch; font-size: 1.05rem;">
+        Cyberattacks and scams are everywhere, and security advice often feels overwhelming or full of jargon. I'm spending a few minutes every day learning cybersecurity and cryptography—and turning every lesson into warm, practical actions you can use right away (with optional code deep dives for curious builders).
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.35rem;">
+        <a href={withBase('/actions')} class="btn btn-primary">
+          Open Action Hub ({allActions.length} Steps)
+        </a>
+        <a href={withBase('/roadmap')} class="btn btn-outline">
+          Explore Learning Tracks
+        </a>
+      </div>
+    </section>
+
+    <!-- Start Here: Top 3 Essential Quick Wins -->
+    {spotlightActions.length > 0 && (
+      <section aria-label="Start here quick wins">
+        <ActionChecklist
+          items={spotlightActions}
+          heading="Start Here: Top Essential Quick Wins"
+          subheading="New here? Knock out these high-impact steps first—each takes just a few minutes."
+          showPostLinks={true}
+          showProgress={true}
+          checklistId="home-spotlight"
+        />
+        <div style="margin-top: 0.65rem; text-align: right;">
+          <a href={withBase('/actions')} style="font-weight: 600; font-size: 0.95rem;">
+            See all {allActions.length} actionable steps in the Action Hub →
+          </a>
+        </div>
+      </section>
+    )}
+
+    <!-- Interactive Keyword, Type & Search Filter -->
+    <section class="card stack-md" aria-label="Browse and search learnings">
+      <div class="section-header" style="margin-bottom: 0;">
+        <h2 style="margin: 0;">Find What Interests You</h2>
+        <span class="muted" style="font-size: 0.92rem;" id="results-count">
+          Showing {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+        </span>
+      </div>
+
+      <input
+        id="home-search"
+        type="search"
+        class="search-input"
+        placeholder="Search topics, e.g. passwords, phishing, cryptography, Wi-Fi..."
+        aria-label="Search posts"
+      />
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;" role="group" aria-label="Filter by post type">
+        <button type="button" class="tag-pill filter-pill active" data-home-type="all">
+          All Posts
+        </button>
+        <button type="button" class="tag-pill filter-pill" data-home-type="lesson">
+          Lessons
+        </button>
+        <button type="button" class="tag-pill filter-pill" data-home-type="alert">
+          Incident Alerts
+        </button>
+      </div>
+
+      {tags.length > 0 && (
+        <div class="stack-sm">
+          <span class="muted" style="font-size: 0.88rem; font-weight: 600;">
+            Clickable Keywords:
+          </span>
+          <div class="tag-list" role="group" aria-label="Filter by keyword">
+            <button type="button" class="tag-pill filter-pill active" data-home-tag="all">
+              All keywords
+            </button>
+            {tags.map((t) => (
+              <button type="button" class="tag-pill filter-pill" data-home-tag={t.slug}>
+                #{t.tag} ({t.count})
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+
+    <!-- Latest Learnings Feed -->
+    <section aria-label="Latest posts">
+      <div class="section-header">
+        <h2 style="margin: 0;">Latest Learnings &amp; Alerts</h2>
+        <a href={withBase('/topics')} style="font-size: 0.95rem; font-weight: 600;">
+          Browse all topics →
+        </a>
+      </div>
+
+      <div class="grid-2" id="posts-grid">
+        {posts.map((post) => (
+          <PostCard post={post} />
+        ))}
+      </div>
+
+      <p id="no-posts-msg" class="card muted" style="display: none; text-align: center; margin-top: 1rem;">
+        No posts matched your search yet. Try another keyword or tap "All keywords".
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  let activeType = 'all';
+  let activeTag = 'all';
+  let searchQuery = '';
+
+  const searchInput = document.getElementById('home-search') as HTMLInputElement | null;
+  const typeBtns = document.querySelectorAll('[data-home-type]');
+  const tagBtns = document.querySelectorAll('[data-home-tag]');
+  const cards = Array.from(document.querySelectorAll('#posts-grid [data-post-card]')) as HTMLElement[];
+  const resultsCount = document.getElementById('results-count');
+  const emptyMsg = document.getElementById('no-posts-msg');
+
+  function updateButtons(buttons: NodeListOf<Element>, attr: string, value: string) {
+    buttons.forEach((btn) => {
+      const active = btn.getAttribute(attr) === value;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function filterPosts() {
+    let visible = 0;
+    const q = searchQuery.trim().toLowerCase();
+
+    cards.forEach((card) => {
+      const type = card.getAttribute('data-type') || '';
+      const tags = (card.getAttribute('data-tags') || '').split(',').filter(Boolean);
+      const haystack = card.getAttribute('data-search') || '';
+
+      const matchType = activeType === 'all' || type === activeType;
+      const matchTag = activeTag === 'all' || tags.includes(activeTag);
+      const matchSearch = !q || haystack.includes(q);
+
+      const show = matchType && matchTag && matchSearch;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+
+    if (resultsCount) {
+      resultsCount.textContent = `Showing ${visible} ${visible === 1 ? 'post' : 'posts'}`;
+    }
+    if (emptyMsg) {
+      emptyMsg.style.display = visible === 0 ? 'block' : 'none';
+    }
+  }
+
+  searchInput?.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    filterPosts();
+  });
+
+  typeBtns.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      activeType = btn.getAttribute('data-home-type') || 'all';
+      updateButtons(typeBtns, 'data-home-type', activeType);
+      filterPosts();
+    })
+  );
+
+  tagBtns.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      activeTag = btn.getAttribute('data-home-tag') || 'all';
+      updateButtons(tagBtns, 'data-home-tag', activeTag);
+      filterPosts();
+    })
+  );
+</script>

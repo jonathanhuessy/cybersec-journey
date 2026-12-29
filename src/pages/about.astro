@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout
+  title="About"
+  description="Why I started My CyberSec Journey and how every lesson becomes practical protection steps."
+>
+  <article class="reading-container stack-lg">
+    <section class="hero-card">
+      <h1 style="margin-bottom: 0.6rem;">About My CyberSec Journey</h1>
+      <p class="muted" style="margin: 0; font-size: 1.05rem;">
+        A warm, ongoing learning journal turning daily cybersecurity &amp; cryptography study into simple steps anyone can use.
+      </p>
+    </section>
+
+    <div class="card prose">
+      <h2>Why I Started This Journey</h2>
+      <p>
+        Data breaches, phishing texts, AI voice scams, and account takeovers have become part of everyday life. Even people with a technical background often realize how much there still is to learn—and for friends and family outside tech, most security advice feels either terrifying or buried in jargon.
+      </p>
+      <p>
+        I started <strong>My CyberSec Journey</strong> to build a simple, sustainable daily habit: spend 10–15 minutes learning about cybersecurity and cryptography, spend 10–15 minutes writing down what I learned in plain English, and share concrete steps we can all take right away.
+      </p>
+
+      <h2>How This Site Works for You</h2>
+      <ul>
+        <li>
+          <strong>Everyday readers first:</strong> Every post opens with a clear, jargon-free checklist of <a href={withBase('/actions')}>Actionable Steps</a> you can check off at your own pace.
+        </li>
+        <li>
+          <strong>Optional code for builders:</strong> When I explore cryptography or how protections work under the hood, I include collapsible <em>"Under the Hood: Code &amp; Pseudocode"</em> sections so software engineers and curious minds can dig deeper without overwhelming anyone else.
+        </li>
+        <li>
+          <strong>An ongoing habit, not a one-time course:</strong> Attacks evolve every week. Alongside foundational courses like CS50 Cybersecurity and Stanford Cryptography I, this site publishes timely <em>Incident Alerts</em> whenever a major scam or threat is worth knowing about.
+        </li>
+      </ul>
+
+      <h2>Privacy Promise</h2>
+      <p>
+        A cybersecurity site should respect your privacy by default. This site uses <strong>zero analytics trackers, zero ads, and zero cookies</strong>. When you check off steps in the <a href={withBase('/actions')}>Action Hub</a>, that progress stays strictly in your own browser's local storage.
+      </p>
+
+      <blockquote>
+        <p>
+          <strong>Friendly note:</strong> I am learning in public and cross-checking every recommendation against trusted sources like CS50, EFF, CISA, and NCSC. This site is for educational purposes and practical everyday hygiene—not formal legal or enterprise security advice.
+        </p>
+      </blockquote>
+    </div>
+  </article>
+</BaseLayout>

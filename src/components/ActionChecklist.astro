@@ -1,0 +1,172 @@
+---
+import { withBase, slugifyTag } from '../utils/url';
+
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  effort: 'Quick Win' | 'Standard' | 'Deep Dive';
+  impact: 'Essential' | 'Recommended';
+  tags?: string[];
+  postSlug?: string;
+  postTitle?: string;
+}
+
+interface Props {
+  items: ChecklistItem[];
+  heading?: string;
+  subheading?: string;
+  showPostLinks?: boolean;
+  showProgress?: boolean;
+  checklistId?: string;
+}
+
+const {
+  items,
+  heading = 'Actionable Steps You Can Take',
+  subheading,
+  showPostLinks = false,
+  showProgress = true,
+  checklistId = 'checklist',
+} = Astro.props;
+---
+
+{items.length > 0 && (
+  <section class="checklist-card" data-checklist-root={checklistId}>
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem;">
+      <h2 style="margin: 0; font-size: 1.3rem;">{heading}</h2>
+      {showProgress && (
+        <span class="muted" style="font-size: 0.9rem; font-weight: 600;" data-progress-label>
+          0 of {items.length} done
+        </span>
+      )}
+    </div>
+
+    {subheading && (
+      <p class="muted" style="margin: 0.35rem 0 0; font-size: 0.95rem;">
+        {subheading}
+      </p>
+    )}
+
+    {showProgress && (
+      <div class="progress-bar-track" aria-hidden="true">
+        <div class="progress-bar-fill" data-progress-bar></div>
+      </div>
+    )}
+
+    <ul class="checklist-list">
+      {items.map((item) => (
+        <li
+          class="checklist-item"
+          data-action-item
+          data-action-id={item.id}
+          data-effort={item.effort}
+          data-impact={item.impact}
+          data-tags={(item.tags || []).map((t) => slugifyTag(t)).join(',')}
+        >
+          <label class="checklist-label">
+            <input
+              type="checkbox"
+              class="checklist-checkbox"
+              data-action-checkbox={item.id}
+            />
+            <div style="flex: 1; min-width: 0;">
+              <div class="checklist-text">{item.text}</div>
+              <div class="checklist-meta">
+                <span
+                  class:list={[
+                    'badge',
+                    item.impact === 'Essential' ? 'badge-essential' : 'badge-recommended',
+                  ]}
+                >
+                  {item.impact}
+                </span>
+                <span class="badge badge-effort">{item.effort}</span>
+                {showPostLinks && item.postSlug && item.postTitle && (
+                  <a
+                    href={withBase(`/posts/${item.postSlug}`)}
+                    style="font-size: 0.85rem; margin-left: 0.2rem;"
+                  >
+                    Read how → {item.postTitle}
+                  </a>
+                )}
+              </div>
+            </div>
+          </label>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<script>
+  const STORAGE_KEY = 'cybersec-journey-actions-v1';
+
+  function loadState(): Record<string, boolean> {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveState(state: Record<string, boolean>) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage errors in private browsing modes
+    }
+  }
+
+  function syncAllChecklists() {
+    const state = loadState();
+    document.querySelectorAll('[data-checklist-root]').forEach((root) => {
+      const items = Array.from(root.querySelectorAll('[data-action-item]')) as HTMLElement[];
+      let visibleTotal = 0;
+      let visibleDone = 0;
+
+      items.forEach((itemEl) => {
+        const id = itemEl.getAttribute('data-action-id') || '';
+        const cb = itemEl.querySelector('[data-action-checkbox]') as HTMLInputElement | null;
+        const checked = Boolean(state[id]);
+        if (cb) cb.checked = checked;
+        itemEl.classList.toggle('completed', checked);
+
+        if (!itemEl.hidden) {
+          visibleTotal += 1;
+          if (checked) visibleDone += 1;
+        }
+      });
+
+      const label = root.querySelector('[data-progress-label]');
+      const bar = root.querySelector('[data-progress-bar]') as HTMLElement | null;
+      if (label) {
+        label.textContent = `${visibleDone} of ${visibleTotal} done`;
+      }
+      if (bar) {
+        const pct = visibleTotal > 0 ? Math.round((visibleDone / visibleTotal) * 100) : 0;
+        bar.style.width = `${pct}%`;
+      }
+    });
+  }
+
+  document.addEventListener('change', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (!target || !target.matches('[data-action-checkbox]')) return;
+    const cb = target as HTMLInputElement;
+    const id = cb.getAttribute('data-action-checkbox');
+    if (!id) return;
+
+    const state = loadState();
+    if (cb.checked) {
+      state[id] = true;
+    } else {
+      delete state[id];
+    }
+    saveState(state);
+    syncAllChecklists();
+  });
+
+  window.addEventListener('cybersec:sync-checklists', syncAllChecklists);
+  syncAllChecklists();
+</script>

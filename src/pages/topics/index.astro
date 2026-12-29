@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedPosts, getTagSummaries } from '../../utils/posts';
+import { withBase } from '../../utils/url';
+
+const posts = await getPublishedPosts();
+const tags = getTagSummaries(posts);
+---
+
+<BaseLayout
+  title="Topics & Keywords"
+  description="Browse cybersecurity and cryptography lessons and actionable steps by keyword."
+>
+  <div class="stack-lg">
+    <section class="hero-card">
+      <h1 style="margin-bottom: 0.5rem;">Browse by Topic &amp; Keyword</h1>
+      <p class="muted" style="margin: 0; max-width: 60ch;">
+        Jump straight to what matters most to you right now—whether that's securing passwords, spotting phishing texts, understanding cryptography, or hardening your home Wi-Fi.
+      </p>
+    </section>
+
+    <section class="grid-2">
+      {tags.map((t) => (
+        <a
+          href={withBase(`/topics/${t.slug}`)}
+          class="card"
+          style="text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem;"
+        >
+          <div>
+            <h2 style="margin: 0; font-size: 1.25rem; color: var(--text);">#{t.tag}</h2>
+            <span class="muted" style="font-size: 0.92rem;">
+              View lessons, alerts &amp; actionable steps
+            </span>
+          </div>
+          <span class="badge badge-lesson">
+            {t.count} {t.count === 1 ? 'post' : 'posts'}
+          </span>
+        </a>
+      ))}
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { RESOURCE_CATEGORIES } from '../data/resources';
+---
+
+<BaseLayout
+  title="Curated Learning Resources"
+  description="Trusted courses, cryptography coding platforms, YouTube channels, blogs, and podcasts powering My CyberSec Journey."
+>
+  <div class="stack-lg">
+    <section class="hero-card">
+      <span class="badge badge-lesson" style="margin-bottom: 0.6rem;">
+        Vetted Sources
+      </span>
+      <h1 style="margin-bottom: 0.55rem;">Curated Learning Resources</h1>
+      <p class="muted" style="margin: 0; max-width: 64ch;">
+        The courses, cryptography coding platforms, YouTube channels, blogs, and podcasts I learn from each day—split between structured foundations and ongoing streams that stay current as new threats emerge.
+      </p>
+    </section>
+
+    {RESOURCE_CATEGORIES.map((category) => (
+      <section class="stack-md" aria-labelledby={`cat-${category.id}`}>
+        <div>
+          <h2 id={`cat-${category.id}`} style="margin-bottom: 0.25rem;">
+            {category.title}
+          </h2>
+          <p class="muted" style="margin: 0;">{category.subtitle}</p>
+        </div>
+
+        <div class="grid-2">
+          {category.items.map((item) => (
+            <article class="card stack-sm">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                <h3 style="margin: 0; font-size: 1.12rem;">
+                  <a href={item.url} target="_blank" rel="noopener noreferrer">
+                    {item.name} ↗
+                  </a>
+                </h3>
+                <span class="badge badge-track">{item.format}</span>
+              </div>
+              <p class="muted" style="margin: 0; font-size: 0.95rem;">
+                {item.description}
+              </p>
+              <div style="font-size: 0.86rem; color: var(--sage-dark); font-weight: 600; margin-top: auto;">
+                Best for: {item.bestFor}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

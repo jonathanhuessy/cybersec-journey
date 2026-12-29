@@ -1,0 +1,129 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ActionChecklist from '../../components/ActionChecklist.astro';
+import ShareButton from '../../components/ShareButton.astro';
+import { getPublishedPosts, type PostEntry } from '../../utils/posts';
+import { formatDate, slugifyTag, withBase } from '../../utils/url';
+import { getTrackById } from '../../data/roadmap';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newerPost: index > 0 ? posts[index - 1] : null,
+      olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  post: PostEntry;
+  newerPost: PostEntry | null;
+  olderPost: PostEntry | null;
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const { Content } = await render(post);
+const { title, description, type, pubDate, updatedDate, track, tags, actions, sources } = post.data;
+const trackInfo = getTrackById(track);
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="reading-container stack-lg">
+    <header class="stack-sm">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+        <a href={withBase('/')} style="font-size: 0.92rem; text-decoration: none;">
+          ← Back to all posts
+        </a>
+        <span class="muted">·</span>
+        <span class:list={['badge', type === 'alert' ? 'badge-alert' : 'badge-lesson']}>
+          {type === 'alert' ? 'Incident Alert' : 'Lesson'}
+        </span>
+        <a
+          href={withBase(`/roadmap#track-${track}`)}
+          class="badge badge-track"
+          style="text-decoration: none;"
+        >
+          Track {track}: {trackInfo.shortTitle}
+        </a>
+      </div>
+
+      <h1 style="margin: 0.25rem 0 0;">{title}</h1>
+
+      <p class="muted" style="margin: 0; font-size: 1.08rem;">
+        {description}
+      </p>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 0.35rem;">
+        <div class="muted" style="font-size: 0.9rem;">
+          Published <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+          {updatedDate && (
+            <span> · Updated <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time></span>
+          )}
+        </div>
+        <ShareButton title={title} />
+      </div>
+
+      <div class="tag-list" style="padding-top: 0.25rem;">
+        {tags.map((tag) => (
+          <a href={withBase(`/topics/${slugifyTag(tag)}`)} class="tag-pill">
+            #{tag}
+          </a>
+        ))}
+      </div>
+    </header>
+
+    {actions.length > 0 && (
+      <div id="actions">
+        <ActionChecklist
+          items={actions.map((a) => ({ ...a, tags }))}
+          heading="Actionable Steps You Can Take Right Now"
+          subheading="Short on time? Start here—your checkmarks sync automatically with the Action Hub."
+          showPostLinks={false}
+          showProgress={true}
+          checklistId={`post-${post.id}`}
+        />
+      </div>
+    )}
+
+    <div class="prose card">
+      <Content />
+    </div>
+
+    {sources.length > 0 && (
+      <section class="card stack-sm" aria-label="Sources and further reading">
+        <h2 style="margin: 0; font-size: 1.25rem;">Sources &amp; Further Reading</h2>
+        <ul style="margin: 0; padding-left: 1.25rem;">
+          {sources.map((src) => (
+            <li style="margin-bottom: 0.35rem;">
+              <a href={src.url} target="_blank" rel="noopener noreferrer">
+                {src.title} ↗
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <nav class="grid-2" aria-label="Post navigation">
+      {olderPost ? (
+        <a href={withBase(`/posts/${olderPost.id}`)} class="card" style="text-decoration: none;">
+          <div class="muted" style="font-size: 0.85rem;">← Earlier post</div>
+          <strong style="color: var(--text);">{olderPost.data.title}</strong>
+        </a>
+      ) : (
+        <div></div>
+      )}
+
+      {newerPost && (
+        <a href={withBase(`/posts/${newerPost.id}`)} class="card" style="text-decoration: none; text-align: right;">
+          <div class="muted" style="font-size: 0.85rem;">Newer post →</div>
+          <strong style="color: var(--text);">{newerPost.data.title}</strong>
+        </a>
+      )}
+    </nav>
+  </article>
+</BaseLayout>
